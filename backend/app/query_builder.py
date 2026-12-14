@@ -4,9 +4,21 @@ from app.models import ServiceName
 
 # South African discovery phrases run first; broader phrases retain remote leads.
 SOURCE_QUERIES: dict[ServiceName, tuple[str, ...]] = {
-    "graphic": ("logo designer South Africa", "looking for graphic designer", "branding designer Durban"),
-    "web": ("website developer South Africa", "need web developer", "WordPress developer Durban"),
-    "ai": ("AI automation South Africa", "looking for AI developer", "AI chatbot developer Johannesburg"),
+    "graphic": (
+        '"looking for a graphic designer" South Africa',
+        '"need a logo" OR "logo designer" Durban',
+        '"looking for branding" South Africa',
+    ),
+    "web": (
+        '"looking for a web designer" South Africa',
+        '"need a website" OR "website developer" Durban',
+        '"WordPress developer" "South Africa"',
+    ),
+    "ai": (
+        '"looking for an AI developer" South Africa',
+        '"need an AI chatbot" OR "trading bot developer"',
+        '"AI automation" "South Africa"',
+    ),
 }
 
 
