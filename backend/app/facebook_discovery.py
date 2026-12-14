@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import html
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Awaitable, Callable, Iterable
 from urllib.parse import parse_qs, quote_plus, urlparse
 
@@ -12,7 +12,7 @@ from playwright.async_api import Browser, Page, async_playwright
 
 EMAIL_RE = re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b")
 FREE_EMAIL_DOMAINS = {
-    "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.za",
+    "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.za", "ymail.com", "rocketmail.com",
     "outlook.com", "hotmail.com", "live.com", "msn.com",
     "icloud.com", "me.com", "aol.com", "mail.com", "proton.me",
     "protonmail.com", "gmx.com", "yandex.com", "zoho.com",
@@ -50,7 +50,7 @@ class BusinessContact:
     business_name: str
     facebook_url: str
     website: str = ""
-    email: str = ""
+    emails: list[str] = field(default_factory=list)
 
 
 class NavigationLimiter:
@@ -73,7 +73,7 @@ class NavigationLimiter:
 
 def is_free_email(email: str) -> bool:
     domain = email.rsplit("@", 1)[-1].lower().strip(".")
-    return domain in FREE_EMAIL_DOMAINS
+    return domain in FREE_EMAIL_DOMAINS or domain.startswith(("gmail.", "googlemail.", "yahoo.", "outlook.", "hotmail.", "live.", "msn."))
 
 
 def extract_business_emails(text: str) -> list[str]:
@@ -181,7 +181,7 @@ async def _inspect_facebook_page(page: Page, url: str, config: DiscoveryConfig) 
     await page.goto(url, wait_until="domcontentloaded", timeout=config.navigation_timeout_ms)
     body = await page.locator("body").inner_text()
     if _is_block_page(body):
-        return None
+        raise RuntimeError("Facebook access challenge detected; discovery stopped without attempting to bypass it.")
     lowered = body.lower()
     if "log in to facebook" in lowered or "you must log in" in lowered:
         return None
@@ -197,7 +197,7 @@ async def _inspect_facebook_page(page: Page, url: str, config: DiscoveryConfig) 
         business_name=name,
         facebook_url=url,
         website=websites[0] if websites else "",
-        email=emails[0] if emails else "",
+        emails=emails,
     )
 
 
@@ -269,7 +269,7 @@ def render_txt(contacts: Iterable[BusinessContact]) -> str:
                     f"BUSINESS NAME: {item.business_name}",
                     f"FACEBOOK: {item.facebook_url}",
                     f"WEBSITE: {item.website or 'Not listed'}",
-                    f"EMAIL: {item.email or 'Not listed'}",
+                    f"EMAILS: {', '.join(item.emails) or 'Not listed'}",
                 )
             )
         )
