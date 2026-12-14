@@ -81,8 +81,50 @@ type ManualChannel = { name: string; description: string; url: string; label: st
 
 const MANUAL_CHANNELS: ManualChannel[] = [
   {
+    name: "Facebook — Public South African posts",
+    description: "Searches publicly indexed Facebook pages and posts for people asking for designers, website developers and AI specialists. Private groups and login-only content are excluded.",
+    url: "https://www.google.com/search?q=" + encodeURIComponent('site:facebook.com ("looking for" OR "need a" OR "can anyone recommend") ("web designer" OR "graphic designer" OR "website developer" OR "AI developer") (Durban OR "KwaZulu-Natal" OR "South Africa")'),
+    label: "Public social posts",
+  },
+  {
+    name: "Facebook — Search public posts",
+    description: "Opens Facebook's own public post search. Results depend on what Facebook makes visible to your account and region; review posts manually.",
+    url: "https://www.facebook.com/search/posts/?q=" + encodeURIComponent('web designer South Africa'),
+    label: "Social platform search",
+  },
+  {
+    name: "LinkedIn — Public posts and hiring requests",
+    description: "Targets public LinkedIn content where business owners and teams ask for website, design, branding or AI development help. Only publicly accessible posts are in scope.",
+    url: "https://www.google.com/search?q=" + encodeURIComponent('site:linkedin.com/posts ("looking for" OR "need a" OR "seeking") ("web designer" OR "graphic designer" OR "AI developer") ("South Africa" OR Durban OR Johannesburg OR "Cape Town")'),
+    label: "Public social posts",
+  },
+  {
+    name: "LinkedIn — Content search",
+    description: "Searches LinkedIn posts directly. Sign-in may be required by LinkedIn; ClientFinder does not access restricted content.",
+    url: "https://www.linkedin.com/search/results/content/?keywords=" + encodeURIComponent('looking for web designer South Africa'),
+    label: "Social platform search",
+  },
+  {
+    name: "X — Public requests",
+    description: "Finds public posts on X using buyer-intent phrases and South African location terms. Search results are opened on X and reviewed manually.",
+    url: "https://x.com/search?q=" + encodeURIComponent('("looking for" OR "need a") ("web designer" OR "graphic designer" OR "AI developer") ("South Africa" OR Durban OR Johannesburg)'),
+    label: "Public social posts",
+  },
+  {
+    name: "Instagram — Public business posts",
+    description: "Search-engine route for public Instagram posts and business pages mentioning website redesigns, branding or design requests. Instagram may restrict viewing or search.",
+    url: "https://www.google.com/search?q=" + encodeURIComponent('site:instagram.com ("need a logo" OR "looking for a designer" OR "website redesign") ("South Africa" OR Durban OR KZN)'),
+    label: "Indexed social posts",
+  },
+  {
+    name: "TikTok — Public requests",
+    description: "Searches indexed public TikTok pages for business owners discussing website, branding and AI project needs. Not a private-content scraper.",
+    url: "https://www.google.com/search?q=" + encodeURIComponent('site:tiktok.com ("looking for a web designer" OR "need a website" OR "looking for a graphic designer") "South Africa"'),
+    label: "Indexed social posts",
+  },
+  {
     name: "Google — South African client requests",
-    description: "Searches public indexed pages for direct requests, recommendations and hiring language across Durban, KZN and major South African cities.",
+    description: "Searches the wider public web for direct requests and recommendations across Durban, KZN and major South African cities.",
     url: "https://www.google.com/search?q=" + encodeURIComponent('("looking for" OR "need a" OR "can anyone recommend") ("web designer" OR "website developer" OR WordPress) ("South Africa" OR Durban OR "KwaZulu-Natal" OR Johannesburg OR "Cape Town" OR Pretoria)'),
     label: "Web search",
   },
@@ -99,44 +141,32 @@ const MANUAL_CHANNELS: ManualChannel[] = [
     label: "Web search",
   },
   {
-    name: "Google — Public Facebook and LinkedIn posts",
-    description: "Search-engine discovery of public, indexed posts only. Private groups and login-only content are not accessed.",
-    url: "https://www.google.com/search?q=" + encodeURIComponent('(site:facebook.com OR site:linkedin.com/posts) ("looking for" OR "need a" OR recommend) ("web designer" OR "graphic designer" OR "AI developer") "South Africa"'),
-    label: "Indexed social posts",
-  },
-  {
-    name: "Bing — South Africa opportunities",
-    description: "An independent search index that can surface pages Google does not rank or index in the same way.",
+    name: "Bing — South Africa social and web opportunities",
+    description: "Alternative index for public social posts, community pages and direct service requests.",
     url: "https://www.bing.com/search?q=" + encodeURIComponent('("looking for" OR "need a") ("web designer" OR "graphic designer" OR "AI developer") ("South Africa" OR Durban OR "KwaZulu-Natal")'),
     label: "Alternative search index",
   },
   {
-    name: "DuckDuckGo — South Africa opportunities",
-    description: "A second alternative search route for public pages and community discussions.",
+    name: "DuckDuckGo — South Africa social and web opportunities",
+    description: "Alternative search route for publicly indexed requests and social pages.",
     url: "https://duckduckgo.com/?q=" + encodeURIComponent('("looking for" OR "need a") ("web designer" OR "graphic designer" OR "AI developer") ("South Africa" OR Durban OR "KwaZulu-Natal")'),
     label: "Alternative search index",
   },
   {
     name: "Website Design Community of South Africa",
-    description: "South African web community with specialist groups, jobs, freelance gigs and business quote requests. Review listings manually; no public automated API verified.",
+    description: "South African web community with specialist groups, jobs, freelance gigs and business quote requests. Review public listings manually.",
     url: "https://www.webdesignsouthafrica.co.za/",
     label: "Local community",
   },
   {
     name: "Freelance Hub SA",
-    description: "South African freelance marketplace with public activity for web development and graphic design projects. Browse public listings manually; no public automated API verified.",
+    description: "South African freelance marketplace with public activity for web development and graphic design projects. Browse public listings manually.",
     url: "https://www.freelancehubsa.co.za/",
     label: "Local project listings",
   },
   {
-    name: "National Treasury eTenders",
-    description: "Official free public-sector tender portal. Search active notices for website, software, design, communications and automation requirements; formal tender work is not the same as a direct freelance enquiry.",
-    url: "https://www.etenders.gov.za/Home/",
-    label: "Official tenders",
-  },
-  {
     name: "MyBroadband Forum",
-    description: "South African technology and business discussions. Forum RSS has had intermittent Cloudflare access problems, so use the public forum manually rather than relying on an automated feed.",
+    description: "South African technology and business discussions. Browse public threads manually; forum RSS access can be intermittent.",
     url: "https://mybroadband.co.za/forum/",
     label: "Local forum",
   },
@@ -483,7 +513,7 @@ export default function Home() {
             </section>
               <section className="panel source-directory manual-directory">
                 <PanelHeading title="More ways to find South African clients" sub="These channels do not rely on an API. Open the public search or source and review the original post yourself." />
-                <div className="source-note"><ShieldCheck size={16} /><span>Search-engine links search public indexed pages only. Local community and tender sites are manual channels because an approved free automated feed/API has not been verified. ClientFinder does not scrape login-only pages or bypass platform controls.</span></div>
+                <div className="source-note"><ShieldCheck size={16} /><span>Social platform links and search-engine links cover public posts only. Some platforms require sign-in or restrict search; those results must be reviewed manually. ClientFinder does not access private groups, login-restricted content, or bypass platform controls.</span></div>
                 {MANUAL_CHANNELS.map((channel) => (
                   <div className="source-row" key={channel.name}>
                     <div className="source-icon"><Globe2 size={18} /></div>
