@@ -47,21 +47,27 @@ A configured adapter is not proof that the provider is online or that any result
 
 ## Not yet integrated
 
-Facebook, LinkedIn, X, Instagram, TikTok, Reddit, freelance marketplaces, Gumtree, job boards and most private community platforms are deliberately not scraped. Each needs a separate review of its official API, free access rules, permitted automation and terms before implementation.
+Facebook, LinkedIn, X, Instagram and TikTok are included as manual discovery routes for publicly indexed posts. They are not automatically scraped. Direct platform search may require sign-in and only content the platform makes public should be reviewed. Private groups, login-restricted posts and bypassing platform controls remain out of scope. Reddit, freelance marketplaces, Gumtree and job boards require separate review before any automated integration.
 
 
 ## Additional discovery channels — South Africa first
+
+**Tender discovery is excluded from ClientFinder.** The app is focused on direct public requests from individuals and businesses, especially social-media posts, rather than formal procurement notices.
 
 ClientFinder now uses more than API calls. The following manual discovery routes are surfaced in the Sources screen. They open public search pages or public opportunity hubs in the user's browser; they are not silently scraped by the backend.
 
 | Channel | URL | Opportunity value | Automated access status |
 |---|---|---|---|
-| Google targeted search | https://www.google.com/ | Publicly indexed direct requests, recommendations and hiring posts | Manual browser search; no Google Search API dependency |
+| Google targeted search | https://www.google.com/ | Publicly indexed direct requests, recommendations, and social posts | Manual browser search; no Google Search API dependency |
+| Facebook public posts | https://www.facebook.com/search/posts/ | Public requests and recommendations from people and businesses | Manual platform search and public indexed search only |
+| LinkedIn public posts | https://www.linkedin.com/search/results/content/ | Public business posts seeking design, web and AI services | Manual platform search and public indexed search only |
+| X public posts | https://x.com/search | Public posts containing direct service requests | Manual platform search |
+| Instagram public posts | https://www.instagram.com/ | Public business posts and indexed service requests | Search-engine index only; manual review |
+| TikTok public posts | https://www.tiktok.com/ | Public business-owner videos/posts describing project needs | Search-engine index only; manual review |
 | Bing targeted search | https://www.bing.com/ | Independent index for public pages and posts | Manual browser search; no automated scraping |
 | DuckDuckGo targeted search | https://duckduckgo.com/ | Alternative index and query route | Manual browser search; no automated scraping |
 | Website Design Community of South Africa | https://www.webdesignsouthafrica.co.za/ | Local web/design jobs, freelance gigs and quote requests | Public browsing; no public API verified |
 | Freelance Hub SA | https://www.freelancehubsa.co.za/ | South African web development and graphic design project listings | Public browsing; no public API verified |
-| National Treasury eTenders | https://www.etenders.gov.za/Home/ | Official public-sector tenders, including possible web, software, communications and design work | Free public portal; manual search; no public API/RSS integration verified |
 | MyBroadband Forum | https://mybroadband.co.za/forum/ | South African technology and business discussions | Manual browsing recommended; RSS access has been reported as intermittent due to Cloudflare |
 
 ### South African search priority
@@ -72,5 +78,4 @@ The first query used by the Hacker News and Bluesky adapters now targets South A
 
 - API integrations are searched automatically when SEARCH NOW is pressed.
 - Search-engine and community links are browser-assisted discovery channels; the user opens them and checks the original page.
-- eTenders is a procurement opportunity source, not necessarily a direct small-business enquiry. Tender eligibility, deadlines and supplier requirements must be checked on the official notice.
-- Search engines only expose what they have indexed. They do not provide complete coverage of social posts, closed communities or newly published content.
+- Social search is deliberately limited to public posts/pages. Search engines only expose what they have indexed, and platform-native search may require sign-in. Neither route provides complete coverage of newly published content, private groups or restricted posts.
