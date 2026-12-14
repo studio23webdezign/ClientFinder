@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - sprint-01-foundation
+      - sprint-02-facebook-discovery
   pull_request:
     branches:
       - main
