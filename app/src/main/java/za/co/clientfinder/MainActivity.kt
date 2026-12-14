@@ -111,7 +111,7 @@ class MainActivity : Activity() {
         phase = "google"
         navigationCount = 0
         status.text = "Opening Google search. Complete any check in the browser if requested."
-        val q = URLEncoder.encode("site:facebook.com \\"$term\\" South Africa", "UTF-8")
+        val q = URLEncoder.encode("site:facebook.com \"$term\" South Africa", "UTF-8")
         navigate("https://www.google.com/search?q=$q&num=20")
     }
 
@@ -129,7 +129,7 @@ class MainActivity : Activity() {
         val script = "(function(){return JSON.stringify({title:document.title||'',text:document.body?document.body.innerText:'',links:Array.from(document.querySelectorAll('a[href]')).map(a=>a.href)});})()"
         browser.evaluateJavascript(script) { raw ->
             try {
-                val jsonText = org.json.JSONTokener(raw ?: "\\"{}\\"").nextValue() as? String ?: "{}"
+                val jsonText = org.json.JSONTokener(raw ?: "\"{}\"").nextValue() as? String ?: "{}"
                 val data = JSONObject(jsonText)
                 val title = data.optString("title")
                 val body = data.optString("text")
