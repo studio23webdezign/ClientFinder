@@ -4,7 +4,7 @@ import asyncio
 import html
 import re
 from dataclasses import dataclass
-from typing import Iterable
+from typing import Awaitable, Callable, Iterable
 from urllib.parse import parse_qs, quote_plus, urlparse
 
 from playwright.async_api import Browser, Page, async_playwright
@@ -204,6 +204,7 @@ async def _inspect_facebook_page(page: Page, url: str, config: DiscoveryConfig) 
 async def discover_facebook_businesses(
     search_term: str,
     config: DiscoveryConfig | None = None,
+    on_progress: Callable[[str, int, int], Awaitable[None]] | None = None,
 ) -> list[BusinessContact]:
     """Search Google and inspect public Facebook Page URLs sequentially.
 
@@ -229,6 +230,8 @@ async def discover_facebook_businesses(
                 page_links = await _google_page_links(
                     page, term, page_index * settings.results_per_google_page, settings
                 )
+                if on_progress:
+                    await on_progress("google", page_index + 1, settings.google_pages)
                 for facebook_url in page_links:
                     if facebook_url in seen_pages:
                         continue
@@ -242,6 +245,8 @@ async def discover_facebook_businesses(
                         if "Timeout" in type(exc).__name__:
                             continue
                         raise
+                    if on_progress:
+                        await on_progress("facebook", len(seen_pages), settings.max_facebook_pages)
                     if contact is None:
                         continue
                     key = contact.facebook_url.rstrip("/").lower()
