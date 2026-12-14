@@ -5,10 +5,12 @@ import json
 import logging
 import os
 from collections import Counter
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -20,10 +22,30 @@ from app.sources.base import SourceAdapter
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("clientfinder")
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    yield
+    await asyncio.gather(*(source.close() for source in SOURCES), return_exceptions=True)
+
+
 app = FastAPI(
     title="ClientFinder Discovery API",
     description="Manual, stateless discovery across permitted public sources.",
     version="0.1.0",
+    lifespan=lifespan,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        origin.strip()
+        for origin in os.getenv(
+            "CLIENTFINDER_CORS_ORIGINS",
+            "http://localhost:3000,http://127.0.0.1:3000",
+        ).split(",")
+        if origin.strip()
+    ],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Accept", "Content-Type"],
 )
 
 MAX_CONCURRENT_REQUESTS = 4
