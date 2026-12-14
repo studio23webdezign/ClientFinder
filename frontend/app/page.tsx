@@ -467,6 +467,7 @@ export default function Home() {
           )}
 
           {activeView === "settings" && (
+            <>
             <section className="panel source-directory">
               <PanelHeading title="Public source integrations" sub="Connected sources are listed separately from future candidates." />
               {sources.length === 0 ? <div className="empty-state"><div className="empty-symbol"><Globe2 size={22} /></div><strong>Source status unavailable</strong><span>Connect to the API to view configured integrations.</span></div> :
@@ -491,7 +492,7 @@ export default function Home() {
                   </div>
                 ))}
               </section>
-
+            </>
           )}
         </div>
         <footer className="app-footer"><span>CLIENTFINDER <b>0.1.0</b></span><span>Public discovery · Session-only · Zero paid APIs</span></footer>
