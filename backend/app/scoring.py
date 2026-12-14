@@ -174,7 +174,7 @@ def classify(candidate: RawCandidate, freshness_days: int, region: str) -> Lead 
         relevance += 5
     relevance = max(0, min(100, relevance))
 
-    freshness = 25 if age is None else max(0, min(100, round(100 * (0.5 ** (age / 72))))
+    freshness = 25 if age is None else max(0, min(100, round(100 * (0.5 ** (age / 72)))))
     confidence = 45 + min(25, len(service_terms) * 8) + (15 if intent == "HOT" else 8)
     if age is None:
         confidence -= 10
