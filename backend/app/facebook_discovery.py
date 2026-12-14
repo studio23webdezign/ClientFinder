@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, quote_plus, urlparse
 from playwright.async_api import Browser, Page, async_playwright
 
 
-EMAIL_RE = re.compile(r"(?i)\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b")
+EMAIL_RE = re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b")
 FREE_EMAIL_DOMAINS = {
     "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.za",
     "outlook.com", "hotmail.com", "live.com", "msn.com",
@@ -54,6 +54,8 @@ class BusinessContact:
 
 
 class NavigationLimiter:
+    """Enforce one shared minimum interval between every browser navigation."""
+
     def __init__(self, pages_per_minute: int) -> None:
         self.interval = 60.0 / pages_per_minute
         self._last_navigation = 0.0
@@ -100,10 +102,8 @@ def is_business_website(url: str) -> bool:
     if parsed.scheme not in {"http", "https"} or not parsed.hostname:
         return False
     host = parsed.hostname.lower().removeprefix("www.")
-    return host not in {item.removeprefix("www.") for item in SOCIAL_HOSTS} and not any(
-        host == blocked or host.endswith("." + blocked)
-        for blocked in ("facebook.com", "instagram.com", "google.com", "youtube.com", "whatsapp.com")
-    )
+    blocked = ("facebook.com", "instagram.com", "google.com", "youtube.com", "whatsapp.com")
+    return not any(host == domain or host.endswith("." + domain) for domain in blocked)
 
 
 def extract_website_links(hrefs: Iterable[str]) -> list[str]:
@@ -147,7 +147,7 @@ def _is_block_page(text: str) -> bool:
 
 
 def _business_name(title: str, page_text: str) -> str:
-    cleaned = re.sub(r"\\s*[|–-]\\s*Facebook.*$", "", title or "", flags=re.I).strip()
+    cleaned = re.sub(r"\s*[|–-]\s*Facebook.*$", "", title or "", flags=re.I).strip()
     if cleaned and cleaned.lower() not in {"facebook", "log in or sign up"}:
         return cleaned[:180]
     first_line = next((line.strip() for line in page_text.splitlines() if line.strip()), "")
@@ -205,11 +205,11 @@ async def discover_facebook_businesses(
     search_term: str,
     config: DiscoveryConfig | None = None,
 ) -> list[BusinessContact]:
-    """Search Google for public Facebook Page URLs, then inspect pages sequentially.
+    """Search Google and inspect public Facebook Page URLs sequentially.
 
-    This deliberately uses no search or social-network API. It does not sign in,
-    solve challenges, use proxies, or crawl business websites. A detected access
-    challenge stops the run instead of attempting a workaround.
+    No search or social-network API is used. The browser does not sign in,
+    solve challenges, use proxies, or crawl business websites. If a platform
+    presents an access challenge, the run stops rather than trying to bypass it.
     """
     term = search_term.strip()
     if not term:
@@ -259,7 +259,7 @@ def render_txt(contacts: Iterable[BusinessContact]) -> str:
     blocks: list[str] = []
     for item in contacts:
         blocks.append(
-            "\\n".join(
+            "\n".join(
                 (
                     f"BUSINESS NAME: {item.business_name}",
                     f"FACEBOOK: {item.facebook_url}",
@@ -268,4 +268,4 @@ def render_txt(contacts: Iterable[BusinessContact]) -> str:
                 )
             )
         )
-    return "\\n\\n--------------------------------\\n\\n".join(blocks) + ("\\n" if blocks else "")
+    return "\n\n--------------------------------\n\n".join(blocks) + ("\n" if blocks else "")
