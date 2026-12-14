@@ -198,7 +198,9 @@ class MainActivity : Activity() {
         }
         if (websites.isNotEmpty() || emails.isNotEmpty()) {
             val fb = currentUrl.substringBefore("?")
-            results.add("BUSINESS NAME: $name\nFACEBOOK: $fb\nWEBSITE: \${websites.firstOrNull() ?: "Not listed"}\nEMAILS: \${emails.joinToString(", ").ifBlank { "Not listed" }}")
+            val websiteText = websites.firstOrNull() ?: "Not listed"
+            val emailText = emails.joinToString(", ").ifBlank { "Not listed" }
+            results.add("BUSINESS NAME: $name\nFACEBOOK: $fb\nWEBSITE: $websiteText\nEMAILS: $emailText")
             status.text = "Found \${results.size} businesses · \${pageQueue.size} pages remaining"
         }
         openNextFacebookPage()
