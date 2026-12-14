@@ -15,6 +15,7 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.models import DiscoverRequest, RawCandidate
+from app.facebook_routes import router as facebook_router
 from app.scoring import candidate_fingerprint, classify, normalise_url
 from app.sources import SOURCES
 from app.sources.base import SourceAdapter
@@ -34,6 +35,8 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+app.include_router(facebook_router)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
