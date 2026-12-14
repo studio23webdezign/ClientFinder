@@ -32,6 +32,8 @@ ClientFinder searches permitted public sources for people and businesses express
 2. Bluesky public AppView: unauthenticated public post search.
 3. GitHub REST Issue Search: public open issues; unauthenticated search is rate-limited.
 
+The first search phrases prioritise South African enquiries (including Durban, KZN, Johannesburg and Cape Town) while retaining broader international searches. The Sources screen also includes browser-assisted search-engine queries and South African opportunity hubs. These are clearly marked as manual channels, not automated API integrations.
+
 These sources are configured, not guaranteed to be online or to return leads. Review the source notes in docs/SOURCES.md before relying on their results. More sources will be added only after their public access method, free restrictions and automation rules are checked.
 
 ## Deployment: Render

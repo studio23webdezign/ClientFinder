@@ -2,21 +2,11 @@ from __future__ import annotations
 
 from app.models import ServiceName
 
-# These are deliberately short, high-intent queries. Broad synonym expansion
-# is applied in classification; the first release keeps API requests bounded.
+# South African discovery phrases run first; broader phrases retain remote leads.
 SOURCE_QUERIES: dict[ServiceName, tuple[str, ...]] = {
-    "graphic": (
-        "need graphic designer",
-        "looking for logo designer",
-    ),
-    "web": (
-        "need web developer",
-        "looking for website built",
-    ),
-    "ai": (
-        "need AI developer",
-        "looking for AI agent",
-    ),
+    "graphic": ("logo designer South Africa", "looking for graphic designer", "branding designer Durban"),
+    "web": ("website developer South Africa", "need web developer", "WordPress developer Durban"),
+    "ai": ("AI automation South Africa", "looking for AI developer", "AI chatbot developer Johannesburg"),
 }
 
 

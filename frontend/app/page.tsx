@@ -77,6 +77,71 @@ const SERVICE_COLORS: Record<Service, string> = {
   ai: "gold",
 };
 
+type ManualChannel = { name: string; description: string; url: string; label: string };
+
+const MANUAL_CHANNELS: ManualChannel[] = [
+  {
+    name: "Google — South African client requests",
+    description: "Searches public indexed pages for direct requests, recommendations and hiring language across Durban, KZN and major South African cities.",
+    url: "https://www.google.com/search?q=" + encodeURIComponent('("looking for" OR "need a" OR "can anyone recommend") ("web designer" OR "website developer" OR WordPress) ("South Africa" OR Durban OR "KwaZulu-Natal" OR Johannesburg OR "Cape Town" OR Pretoria)'),
+    label: "Web search",
+  },
+  {
+    name: "Google — Graphic design enquiries",
+    description: "Finds public pages mentioning logo design, branding, graphic design and print requests in South Africa.",
+    url: "https://www.google.com/search?q=" + encodeURIComponent('("logo designer" OR "graphic designer" OR branding OR "need a logo") ("South Africa" OR Durban OR KZN OR Johannesburg OR "Cape Town")'),
+    label: "Web search",
+  },
+  {
+    name: "Google — AI development requests",
+    description: "Targets AI developers, custom chatbots, trading bots, agents and business automation projects.",
+    url: "https://www.google.com/search?q=" + encodeURIComponent('("AI developer" OR "AI chatbot" OR "trading bot" OR "business automation") ("South Africa" OR Durban OR Johannesburg OR "Cape Town" OR remote)'),
+    label: "Web search",
+  },
+  {
+    name: "Google — Public Facebook and LinkedIn posts",
+    description: "Search-engine discovery of public, indexed posts only. Private groups and login-only content are not accessed.",
+    url: "https://www.google.com/search?q=" + encodeURIComponent('(site:facebook.com OR site:linkedin.com/posts) ("looking for" OR "need a" OR recommend) ("web designer" OR "graphic designer" OR "AI developer") "South Africa"'),
+    label: "Indexed social posts",
+  },
+  {
+    name: "Bing — South Africa opportunities",
+    description: "An independent search index that can surface pages Google does not rank or index in the same way.",
+    url: "https://www.bing.com/search?q=" + encodeURIComponent('("looking for" OR "need a") ("web designer" OR "graphic designer" OR "AI developer") ("South Africa" OR Durban OR "KwaZulu-Natal")'),
+    label: "Alternative search index",
+  },
+  {
+    name: "DuckDuckGo — South Africa opportunities",
+    description: "A second alternative search route for public pages and community discussions.",
+    url: "https://duckduckgo.com/?q=" + encodeURIComponent('("looking for" OR "need a") ("web designer" OR "graphic designer" OR "AI developer") ("South Africa" OR Durban OR "KwaZulu-Natal")'),
+    label: "Alternative search index",
+  },
+  {
+    name: "Website Design Community of South Africa",
+    description: "South African web community with specialist groups, jobs, freelance gigs and business quote requests. Review listings manually; no public automated API verified.",
+    url: "https://www.webdesignsouthafrica.co.za/",
+    label: "Local community",
+  },
+  {
+    name: "Freelance Hub SA",
+    description: "South African freelance marketplace with public activity for web development and graphic design projects. Browse public listings manually; no public automated API verified.",
+    url: "https://www.freelancehubsa.co.za/",
+    label: "Local project listings",
+  },
+  {
+    name: "National Treasury eTenders",
+    description: "Official free public-sector tender portal. Search active notices for website, software, design, communications and automation requirements; formal tender work is not the same as a direct freelance enquiry.",
+    url: "https://www.etenders.gov.za/Home/",
+    label: "Official tenders",
+  },
+  {
+    name: "MyBroadband Forum",
+    description: "South African technology and business discussions. Forum RSS has had intermittent Cloudflare access problems, so use the public forum manually rather than relying on an automated feed.",
+    url: "https://mybroadband.co.za/forum/",
+    label: "Local forum",
+  },
+];
+
 function timeAgo(value: string | null): string {
   if (!value) return "Date not supplied";
   const date = new Date(value);
@@ -415,6 +480,18 @@ export default function Home() {
                 ))}
               <div className="source-note"><ShieldCheck size={16} /><span>“Configured” means a source adapter exists in code. It does not guarantee that the source is currently reachable or returns matches.</span></div>
             </section>
+              <section className="panel source-directory manual-directory">
+                <PanelHeading title="More ways to find South African clients" sub="These channels do not rely on an API. Open the public search or source and review the original post yourself." />
+                <div className="source-note"><ShieldCheck size={16} /><span>Search-engine links search public indexed pages only. Local community and tender sites are manual channels because an approved free automated feed/API has not been verified. ClientFinder does not scrape login-only pages or bypass platform controls.</span></div>
+                {MANUAL_CHANNELS.map((channel) => (
+                  <div className="source-row" key={channel.name}>
+                    <div className="source-icon"><Globe2 size={18} /></div>
+                    <div className="source-info"><strong>{channel.name}</strong><span>{channel.description}</span><small>{channel.label}</small></div>
+                    <a href={channel.url} target="_blank" rel="noopener noreferrer" aria-label={"Open " + channel.name}><ExternalLink size={15} /></a>
+                  </div>
+                ))}
+              </section>
+
           )}
         </div>
         <footer className="app-footer"><span>CLIENTFINDER <b>0.1.0</b></span><span>Public discovery · Session-only · Zero paid APIs</span></footer>

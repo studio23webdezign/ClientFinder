@@ -117,3 +117,10 @@ Region preference currently gives a modest ranking boost to publicly mentioned S
 - API limits can change. A source may fail or return no results on a given run.
 - Render Free service cold starts affect responsiveness.
 - A manual search is bounded; it is not an exhaustive crawl of the internet.
+
+
+## Multi-route discovery and South Africa priority
+
+The automated adapters use multiple short, bounded query variations instead of one exact phrase. The first query for each service targets South African demand (for example, website developer South Africa or AI automation South Africa); a broader query follows to retain international opportunities. The Sources screen also exposes browser-assisted discovery routes across Google, Bing and DuckDuckGo, plus South African web/freelance communities, eTenders and MyBroadband Forum.
+
+These browser-assisted channels are deliberately not represented as automated integrations. The backend does not scrape search-engine result pages or login-gated communities. This avoids unsupported claims about search API access, platform permissions or anti-bot restrictions.
