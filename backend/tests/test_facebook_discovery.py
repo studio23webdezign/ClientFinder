@@ -50,12 +50,12 @@ def test_only_single_level_facebook_pages_are_candidates():
 def test_txt_export_uses_four_requested_fields():
     text = render_txt([
         BusinessContact("Beauty Studio", "https://facebook.com/beauty",
-                        "https://beauty.co.za", "info@beauty.co.za")
+                        "https://beauty.co.za", ["info@beauty.co.za", "bookings@beauty.co.za"])
     ])
     assert "BUSINESS NAME: Beauty Studio" in text
     assert "FACEBOOK: https://facebook.com/beauty" in text
     assert "WEBSITE: https://beauty.co.za" in text
-    assert "EMAIL: info@beauty.co.za" in text
+    assert "EMAILS: info@beauty.co.za, bookings@beauty.co.za" in text
 
 
 def test_rate_limit_configuration_is_bounded():
