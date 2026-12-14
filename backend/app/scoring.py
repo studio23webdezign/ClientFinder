@@ -36,6 +36,7 @@ REQUIREMENT_TERMS = {
 HOT_PATTERNS = (
     r"\blooking for\b",
     r"\bneed (?:someone|somebody|a|an|help)\b",
+    r"\bneed\b",
     r"\bwho can (?:build|make|design|develop|create|fix)\b",
     r"\bcan anyone recommend\b",
     r"\bseeking (?:a |an )?(?:freelance |professional )?",
