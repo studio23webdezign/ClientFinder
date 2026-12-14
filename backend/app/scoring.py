@@ -212,7 +212,7 @@ def classify(candidate: RawCandidate, freshness_days: int, region: str) -> Lead 
         service=service,
         requirements=required,
         location=location,
-        budget=budget_match.group(0).strip() if budget_match else None,
+        budget=budget_match.group(0).strip().rstrip(" .,") if budget_match else None,
         intent=intent,  # type: ignore[arg-type]
         relevance_score=relevance,
         freshness_score=freshness,
