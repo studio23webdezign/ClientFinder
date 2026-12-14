@@ -2,82 +2,82 @@
 
 **A personal, zero-paid-API client discovery engine.**
 
-ClientFinder discovers fresh public expressions of demand for graphic design, web development, and AI development/automation. It is a personal discovery tool — not a marketplace, job board, CRM, or SaaS product.
+ClientFinder searches permitted public sources for people and businesses expressing a need for graphic design, web development, and AI development or automation. It is a personal discovery tool — not a marketplace, job board, CRM, or SaaS product.
 
 ## Product rules
 
-- Discovery runs only when the user presses **SEARCH NOW**.
+- Discovery runs only when the user presses SEARCH NOW.
 - No database and no persistent lead storage.
-- Search results exist only in memory for the current browser session. Refreshing or closing the page clears them.
-- No accounts, profiles, saved leads, notes, contact management, or search history.
-- Every result links to its original public source wherever possible.
+- Results exist only in browser memory for the current session. Refreshing or closing the page clears them.
+- No accounts, saved leads, notes, or search history.
 - No paid APIs, search services, scraping services, AI APIs, proxies, subscriptions, trials, or credit-based dependencies.
-- Prefer official free APIs, public RSS/Atom feeds, permitted public search, and open-source tools.
-- Respect platform terms, rate limits, robots.txt, authentication, privacy law, and copyright.
+- Prefer official public APIs and permitted public discovery methods.
+- Respect platform terms, rate limits, authentication, privacy law, and copyright.
 - Never bypass logins, CAPTCHAs, private groups, or anti-bot protections.
 - Never invent a person's identity, budget, deadline, contact details, or project requirements.
-- Relevance and genuine buying intent matter more than raw result volume.
+- Every opportunity should link to its original public source.
+
+## Current stack
+
+- Frontend: Next.js, React, TypeScript, Lucide icons and custom mobile-first CSS.
+- Backend: Python, FastAPI and HTTPX.
+- Live results: Server-Sent Events (SSE).
+- Classification: Local, rule-based service and buying-intent scoring.
+- Deployment: One Docker-based Render Web Service.
+- Persistence: None. The PWA service worker caches only the static app shell and never caches API/search results.
+
+## Initial connected discovery sources
+
+1. Hacker News Search API (Algolia): public stories and comments, sorted by date.
+2. Bluesky public AppView: unauthenticated public post search.
+3. GitHub REST Issue Search: public open issues; unauthenticated search is rate-limited.
+
+These sources are configured, not guaranteed to be online or to return leads. Review the source notes in docs/SOURCES.md before relying on their results. More sources will be added only after their public access method, free restrictions and automation rules are checked.
 
 ## Deployment: Render
 
-The initial deployment is a single Docker-based Render Web Service:
+The repository includes render.yaml and a Dockerfile for one Render Free web service.
 
-- Next.js static-export PWA for the mobile-first interface.
-- FastAPI for lightweight discovery endpoints and source adapters.
-- One origin for the frontend and API.
-- No Supabase, Postgres, SQLite, Redis, paid persistent disk, background worker, or scheduled crawler.
-- No leads, post content, search results, or personal data are written to persistent server storage.
-
-### Discovery execution
-
-The user starts each run manually. The API queries permitted sources in bounded batches, normalises results, classifies buying intent, removes duplicates within the current run, and streams progress/results to the browser. The browser holds the returned results in volatile in-memory state only.
-
-There is no automatic background discovery. A run that reaches its time or source budget stops cleanly and reports which sources were completed, skipped, or unavailable. A later SEARCH NOW starts a new run.
-
-Render's Free web service can sleep when idle and its filesystem is ephemeral. This is acceptable for the stateless design: the next button press wakes the service, and no lead database needs to survive a restart. The UI must show a clear waking/connecting state.
-
-## Repository layout
-
-- `frontend/` — Next.js PWA interface.
-- `backend/` — FastAPI API, discovery orchestration, and source adapters.
-- `docs/` — architecture, source policy, and development roadmap.
-- `Dockerfile` — builds and runs the frontend and API together.
-- `render.yaml` — Render Blueprint for the web service.
+Render Free web services can spin down after 15 minutes without inbound traffic, take about a minute to wake, and have an ephemeral filesystem. This application is stateless and does not rely on persistent disks, databases, cron jobs or background workers. The first SEARCH NOW request may incur a cold start.
 
 ## Local development
 
-### Frontend
+Run the API in terminal 1:
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+    cd backend
+    python -m venv .venv
+    # Windows: .venv\\Scripts\\activate
+    # Linux/macOS: source .venv/bin/activate
+    pip install -r requirements-dev.txt
+    uvicorn app.main:app --reload --port 8000
 
-### Backend
+Run the frontend in terminal 2:
 
-```bash
-cd backend
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
+    cd frontend
+    cp .env.local.example .env.local
+    npm install
+    npm run dev
 
-## Initial roadmap
+The local frontend points to http://127.0.0.1:8000. Production uses same-origin API requests.
 
-1. App shell and Render deployment.
-2. Source registry and source health reporting.
-3. Manual SEARCH NOW orchestration with live progress.
-4. First verified public RSS/API integrations.
-5. Lead extraction, buying-intent scoring, and in-run deduplication.
-6. Expand source coverage based on measured lead quality.
+## Tests
 
-## Status
+From the backend directory:
 
-The repository is at its initial foundation stage. Discovery integrations are not yet active. The interface must never show mock opportunities as real leads.
+    pip install -r requirements-dev.txt
+    pytest
 
-## License
+## Repository guide
 
-Project licensing and third-party source-specific terms will be documented before distribution.
+- frontend/ — PWA interface, styles, manifest and service worker.
+- backend/app/ — FastAPI routes, request models, scoring and source adapters.
+- backend/tests/ — intent scoring and URL normalisation tests.
+- docs/ARCHITECTURE.md — discovery lifecycle and API contract.
+- docs/SOURCES.md — first source integrations and restrictions.
+- Dockerfile and render.yaml — Render deployment.
+
+## Current status
+
+Sprint 1 foundation is on branch sprint-01-foundation. The PWA shell, stateless discovery API, three source adapters, intent scoring, in-run deduplication, progress stream, Render build configuration and initial tests are in place. The next step is build/test validation and the first Render deployment.
+
+No demo or synthetic lead records are displayed as genuine opportunities.
