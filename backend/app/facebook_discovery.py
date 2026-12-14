@@ -222,7 +222,7 @@ async def discover_facebook_businesses(
     seen_businesses: set[str] = set()
 
     async with async_playwright() as playwright:
-        browser: Browser = await playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+        browser: Browser = await playwright.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"])
         try:
             page = await browser.new_page()
             for page_index in range(settings.google_pages):
