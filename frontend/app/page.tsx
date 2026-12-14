@@ -8,7 +8,7 @@ type BusinessContact = {
   business_name: string;
   facebook_url: string;
   website: string;
-  email: string;
+  emails: string[];
 };
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
@@ -159,7 +159,7 @@ export default function Home() {
             <h3 className="cf-name">{item.business_name}</h3>
             <div className="cf-row"><Facebook size={15} /><a href={item.facebook_url} target="_blank" rel="noreferrer">{item.facebook_url} <ExternalLink size={11} /></a></div>
             {item.website && <div className="cf-row"><Globe size={15} /><a href={item.website} target="_blank" rel="noreferrer">{item.website} <ExternalLink size={11} /></a></div>}
-            {item.email && <div className="cf-row"><Mail size={15} /><span>{item.email}</span></div>}
+            {item.emails?.map((email) => <div className="cf-row" key={email}><Mail size={15} /><span>{email}</span></div>)}
           </article>
         ))}
 
