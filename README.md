@@ -2,41 +2,47 @@
 
 **A personal, zero-paid-API client discovery engine.**
 
-ClientFinder helps discover public expressions of demand for graphic design, web development, and AI development/automation. It is a personal research and opportunity-finding tool — not a marketplace, job board, CRM, or SaaS product.
+ClientFinder discovers fresh public expressions of demand for graphic design, web development, and AI development/automation. It is a personal discovery tool — not a marketplace, job board, CRM, or SaaS product.
 
-## Non-negotiable principles
+## Product rules
 
-- No paid APIs, search providers, scraping services, AI APIs, proxies, subscriptions, trials, or credit-based dependencies.
-- Prefer official free APIs, public RSS/Atom feeds, permitted public search, and open-source technology.
+- Discovery runs only when the user presses **SEARCH NOW**.
+- No database and no persistent lead storage.
+- Search results exist only in memory for the current browser session. Refreshing or closing the page clears them.
+- No accounts, profiles, saved leads, notes, contact management, or search history.
+- Every result links to its original public source wherever possible.
+- No paid APIs, search services, scraping services, AI APIs, proxies, subscriptions, trials, or credit-based dependencies.
+- Prefer official free APIs, public RSS/Atom feeds, permitted public search, and open-source tools.
 - Respect platform terms, rate limits, robots.txt, authentication, privacy law, and copyright.
 - Never bypass logins, CAPTCHAs, private groups, or anti-bot protections.
 - Never invent a person's identity, budget, deadline, contact details, or project requirements.
-- Every opportunity must retain its original source URL where available.
 - Relevance and genuine buying intent matter more than raw result volume.
 
-## Deployment decision: Render
+## Deployment: Render
 
-The deployment target is **Render**. The initial deployment is designed as one Docker-based Render Web Service on the Free plan:
+The initial deployment is a single Docker-based Render Web Service:
 
-- Next.js static export for the mobile-first PWA interface.
-- FastAPI for lightweight, stateless discovery endpoints.
-- One origin for frontend and API.
-- No Render Postgres, paid persistent disk, paid worker, or paid cron dependency.
-- Opportunity records, saved items, notes, and settings are planned to live in browser IndexedDB, with JSON export/backup.
+- Next.js static-export PWA for the mobile-first interface.
+- FastAPI for lightweight discovery endpoints and source adapters.
+- One origin for the frontend and API.
+- No Supabase, Postgres, SQLite, Redis, paid persistent disk, background worker, or scheduled crawler.
+- No leads, post content, search results, or personal data are written to persistent server storage.
 
-### Important Free-plan limitations
+### Discovery execution
 
-Render Free web services spin down after 15 minutes without inbound traffic, can take about a minute to wake, and have an ephemeral filesystem. Free services receive 750 instance-hours per workspace per month. Free Render Postgres expires after 30 days. Background workers, cron jobs, and persistent disks are not available on the Free plan. Therefore ClientFinder must not store its only copy of leads in server files or depend on Render Postgres, a continuously running worker, or Render Cron.
+The user starts each run manually. The API queries permitted sources in bounded batches, normalises results, classifies buying intent, removes duplicates within the current run, and streams progress/results to the browser. The browser holds the returned results in volatile in-memory state only.
 
-This means the first cloud version supports **user-initiated, bounded discovery runs**, not guaranteed 24/7 scheduled crawling. Deeper crawling, local AI, and independent scheduling can later be provided by an optional desktop/local worker without introducing paid services.
+There is no automatic background discovery. A run that reaches its time or source budget stops cleanly and reports which sources were completed, skipped, or unavailable. A later SEARCH NOW starts a new run.
+
+Render's Free web service can sleep when idle and its filesystem is ephemeral. This is acceptable for the stateless design: the next button press wakes the service, and no lead database needs to survive a restart. The UI must show a clear waking/connecting state.
 
 ## Repository layout
 
-- `frontend/` — Next.js static-export PWA.
-- `backend/` — FastAPI application and source-adapter framework.
-- `docs/` — architecture, decisions, and development roadmap.
-- `Dockerfile` — builds the static frontend and packages it with FastAPI.
-- `render.yaml` — Render Blueprint for the Free web service.
+- `frontend/` — Next.js PWA interface.
+- `backend/` — FastAPI API, discovery orchestration, and source adapters.
+- `docs/` — architecture, source policy, and development roadmap.
+- `Dockerfile` — builds and runs the frontend and API together.
+- `render.yaml` — Render Blueprint for the web service.
 
 ## Local development
 
@@ -59,11 +65,18 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-The frontend is configured to use the local API at `http://127.0.0.1:8000` during development. Production serves the exported frontend and API from the same Render service.
+## Initial roadmap
 
-## Project status
+1. App shell and Render deployment.
+2. Source registry and source health reporting.
+3. Manual SEARCH NOW orchestration with live progress.
+4. First verified public RSS/API integrations.
+5. Lead extraction, buying-intent scoring, and in-run deduplication.
+6. Expand source coverage based on measured lead quality.
 
-The repository foundation is being established. Source integrations are not yet active. The first implementation milestone is the app shell, health endpoint, deployment configuration, and documented zero-cost architecture. The next milestone is the source registry and first permitted RSS/API adapters.
+## Status
+
+The repository is at its initial foundation stage. Discovery integrations are not yet active. The interface must never show mock opportunities as real leads.
 
 ## License
 
