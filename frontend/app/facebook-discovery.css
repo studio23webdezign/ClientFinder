@@ -1,5 +1,5 @@
 :root { color-scheme: dark; }
-body { background: #090d14; color: #edf2f8; font-family: Arial, sans-serif; }
+body { background: #090d14; color: #edf2f8; font-family: 'Poppins', system-ui, sans-serif; }
 .cf-shell { min-height: 100vh; padding: 26px 16px 50px; background: radial-gradient(ellipse at 50% -20%, #17304b 0%, #090d14 55%); }
 .cf-wrap { width: 100%; max-width: 760px; margin: 0 auto; }
 .cf-brand { display:flex; align-items:center; gap:12px; margin-bottom:32px; }
