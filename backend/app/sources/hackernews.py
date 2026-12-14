@@ -42,7 +42,8 @@ class HackerNewsSource(SourceAdapter):
                     continue
                 title = hit.get("title") or hit.get("story_title") or "Hacker News discussion"
                 text = hit.get("comment_text") or hit.get("story_text") or ""
-                url = hit.get("url") or hit.get("story_url") or f"https://news.ycombinator.com/item?id={object_id}"
+                is_comment = "comment" in (hit.get("_tags") or [])
+                url = f"https://news.ycombinator.com/item?id={object_id}" if is_comment else (hit.get("url") or hit.get("story_url") or f"https://news.ycombinator.com/item?id={object_id}")
                 created_at = hit.get("created_at")
                 try:
                     published = datetime.fromisoformat(created_at.replace("Z", "+00:00")) if created_at else None
