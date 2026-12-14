@@ -55,6 +55,9 @@ type SourceProgress = {
   message?: string;
 };
 
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
+const apiUrl = (path: string) => API_BASE + path;
+
 const NAV = [
   { id: "dashboard" as const, label: "Dashboard", icon: LayoutDashboard },
   { id: "discover" as const, label: "Discover", icon: Radar },
@@ -160,14 +163,17 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/health")
+    fetch(apiUrl("/api/health"))
       .then((response) => { if (!response.ok) throw new Error("Offline"); return response.json(); })
       .then(() => { if (active) setApiStatus("online"); })
       .catch(() => { if (active) setApiStatus("offline"); });
-    fetch("/api/v1/sources")
+    fetch(apiUrl("/api/v1/sources"))
       .then((response) => { if (!response.ok) throw new Error("Unavailable"); return response.json(); })
       .then((data) => { if (active) setSources(data.sources || []); })
       .catch(() => undefined);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
     return () => { active = false; };
   }, []);
 
@@ -201,7 +207,7 @@ export default function Home() {
     setTotalTasks(0);
     setMessage("Connecting to the discovery engine. A sleeping Render service may take a little while to wake.");
     try {
-      const response = await fetch("/api/v1/discover", {
+      const response = await fetch(apiUrl("/api/v1/discover"), {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
         body: JSON.stringify({ services, region, freshness_days: freshnessDays, limit_per_source: 8 }),
