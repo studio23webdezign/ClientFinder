@@ -189,7 +189,7 @@ async def _inspect_facebook_page(page: Page, url: str, config: DiscoveryConfig) 
     title = await page.title()
     hrefs = await page.locator("a").evaluate_all("(nodes) => nodes.map((node) => node.href)")
     websites = extract_website_links(hrefs)
-    emails = extract_business_emails(body)
+    emails = extract_business_emails(body + " " + " ".join(href for href in hrefs if href.lower().startswith("mailto:")))
     name = _business_name(title, body)
     if not name or (not websites and not emails):
         return None
