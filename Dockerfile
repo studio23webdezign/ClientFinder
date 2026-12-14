@@ -9,7 +9,8 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 CLIENTFINDER_STATIC_DIR=/app/frontend
 WORKDIR /app
 COPY backend/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt\nRUN python -m playwright install --with-deps chromium
+RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m playwright install --with-deps chromium
 COPY backend/app ./app
 COPY --from=frontend-build /workspace/frontend/out ./frontend
 EXPOSE 10000
